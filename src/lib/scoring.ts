@@ -258,7 +258,9 @@ function buildRecommendations(categoryScores: CategoryScore[]): string[] {
 
 // ---- Main entry point --------------------------------------------------
 
-export function runAssessment(input: AssessmentInput): AssessmentResult {
+type ScoredAssessment = Omit<AssessmentResult, 'id' | 'createdAt' | 'updatedAt'>
+
+export function scoreAssessment(input: AssessmentInput): ScoredAssessment {
   const { profile, bodyMetrics, physicalTests } = input
   const bmi = calcBmi(profile.heightCm, profile.weightKg)
   const bodyFatPct = calcBodyFatPct(
@@ -339,8 +341,6 @@ export function runAssessment(input: AssessmentInput): AssessmentResult {
   )
 
   return {
-    id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
     input,
     bmi,
     bmiCategory: bmiCategory(bmi),
@@ -349,5 +349,13 @@ export function runAssessment(input: AssessmentInput): AssessmentResult {
     overallScore,
     overallRating: ratingFromScore(overallScore),
     recommendations: buildRecommendations(categoryScores),
+  }
+}
+
+export function runAssessment(input: AssessmentInput): AssessmentResult {
+  return {
+    id: crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
+    ...scoreAssessment(input),
   }
 }

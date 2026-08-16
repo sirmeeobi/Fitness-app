@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import NumberField from '../components/NumberField'
 import StepIndicator from '../components/StepIndicator'
 import { runAssessment } from '../lib/scoring'
-import { saveAssessment } from '../lib/storage'
+import { getAssessment, saveAssessment, updateAssessment } from '../lib/storage'
 import type {
   BodyMetrics,
   Gender,
@@ -14,20 +14,39 @@ import type {
 
 const STEP_LABELS = ['Profile', 'Body Metrics', 'Physical Tests', 'Lifestyle']
 
+const DEFAULT_LIFESTYLE: Lifestyle = {
+  activityDaysPerWeek: 3,
+  sleepHours: 7,
+  stressLevel: 3,
+  dietQuality: 3,
+  smoker: false,
+}
+
 export default function Assessment() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const editId = searchParams.get('editId')
+  const retakeId = searchParams.get('retakeId')
+  const prefillSource = editId
+    ? getAssessment(editId)
+    : retakeId
+      ? getAssessment(retakeId)
+      : undefined
+
   const [step, setStep] = useState(0)
 
-  const [profile, setProfile] = useState<Partial<Profile>>({ gender: 'male' })
-  const [bodyMetrics, setBodyMetrics] = useState<BodyMetrics>({})
-  const [physicalTests, setPhysicalTests] = useState<Partial<PhysicalTests>>({})
-  const [lifestyle, setLifestyle] = useState<Lifestyle>({
-    activityDaysPerWeek: 3,
-    sleepHours: 7,
-    stressLevel: 3,
-    dietQuality: 3,
-    smoker: false,
-  })
+  const [profile, setProfile] = useState<Partial<Profile>>(
+    prefillSource?.input.profile ?? { gender: 'male' },
+  )
+  const [bodyMetrics, setBodyMetrics] = useState<BodyMetrics>(
+    prefillSource?.input.bodyMetrics ?? {},
+  )
+  const [physicalTests, setPhysicalTests] = useState<Partial<PhysicalTests>>(
+    prefillSource?.input.physicalTests ?? {},
+  )
+  const [lifestyle, setLifestyle] = useState<Lifestyle>(
+    prefillSource?.input.lifestyle ?? DEFAULT_LIFESTYLE,
+  )
 
   const isProfileValid =
     !!profile.age && !!profile.gender && !!profile.heightCm && !!profile.weightKg
@@ -45,19 +64,32 @@ export default function Assessment() {
 
   function handleSubmit() {
     if (!isProfileValid || !isTestsValid) return
-    const result = runAssessment({
+    const input = {
       profile: profile as Profile,
       bodyMetrics,
       physicalTests: physicalTests as PhysicalTests,
       lifestyle,
-    })
+    }
+    if (editId) {
+      const result = updateAssessment(editId, input)
+      if (result) navigate(`/results/${result.id}`)
+      return
+    }
+    const result = runAssessment(input)
     saveAssessment(result)
     navigate(`/results/${result.id}`)
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-1">New Assessment</h1>
+      <h1 className="text-2xl font-semibold mb-1">
+        {editId ? 'Edit Assessment' : 'New Assessment'}
+      </h1>
+      {retakeId && (
+        <p className="text-sm text-teal-600 mb-1">
+          Pre-filled from a previous assessment — adjust anything that's changed.
+        </p>
+      )}
       <p className="text-slate-500 text-sm mb-6">{STEP_LABELS[step]}</p>
       <StepIndicator steps={STEP_LABELS} currentStep={step} />
 
@@ -291,7 +323,7 @@ export default function Assessment() {
             disabled={!isProfileValid || !isTestsValid}
             className="px-5 py-2 rounded-lg text-sm font-medium bg-teal-600 text-white disabled:opacity-40"
           >
-            See Results
+            {editId ? 'Save Changes' : 'See Results'}
           </button>
         )}
       </div>

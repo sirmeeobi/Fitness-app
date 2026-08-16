@@ -50,6 +50,7 @@ export interface CategoryScore {
 export interface AssessmentResult {
   id: string
   createdAt: string // ISO timestamp
+  updatedAt?: string // set when an existing entry is edited in place
   input: AssessmentInput
   bmi: number
   bmiCategory: string

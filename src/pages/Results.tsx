@@ -1,5 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import ExportBar from '../components/ExportBar'
 import ScoreCard from '../components/ScoreCard'
+import WeeklyProgram from '../components/WeeklyProgram'
 import { getAssessment } from '../lib/storage'
 
 const RATING_TEXT_COLORS: Record<string, string> = {
@@ -31,6 +33,9 @@ export default function Results() {
       <div className="text-center mb-8">
         <p className="text-sm text-slate-500">
           {new Date(result.createdAt).toLocaleString()}
+          {result.updatedAt && (
+            <span> (edited {new Date(result.updatedAt).toLocaleString()})</span>
+          )}
         </p>
         <h1 className="text-3xl font-semibold mt-1">Your Fitness Assessment</h1>
         <div className="mt-4 inline-flex flex-col items-center">
@@ -63,7 +68,14 @@ export default function Results() {
         </ul>
       </div>
 
-      <div className="flex justify-center gap-3">
+      <WeeklyProgram
+        categoryScores={result.categoryScores}
+        activityDaysPerWeek={result.input.lifestyle.activityDaysPerWeek}
+      />
+
+      <ExportBar result={result} />
+
+      <div className="print:hidden flex flex-wrap justify-center gap-3">
         <button
           type="button"
           onClick={() => navigate('/')}
@@ -73,10 +85,17 @@ export default function Results() {
         </button>
         <button
           type="button"
-          onClick={() => navigate('/assessment')}
+          onClick={() => navigate(`/assessment?editId=${result.id}`)}
+          className="px-5 py-2 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+        >
+          Edit This Entry
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate(`/assessment?retakeId=${result.id}`)}
           className="px-5 py-2 rounded-lg text-sm font-medium bg-teal-600 text-white"
         >
-          New Assessment
+          Retake Assessment
         </button>
       </div>
     </div>

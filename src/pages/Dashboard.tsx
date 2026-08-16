@@ -113,6 +113,12 @@ export default function Dashboard() {
               >
                 View
               </Link>
+              <Link
+                to={`/assessment?retakeId=${a.id}`}
+                className="text-sm font-medium text-slate-500 hover:underline"
+              >
+                Retake
+              </Link>
               <button
                 type="button"
                 onClick={() => handleDelete(a.id)}

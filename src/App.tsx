@@ -13,7 +13,7 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur sticky top-0 z-10">
+      <header className="print:hidden border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <NavLink to="/" className="font-semibold text-lg text-slate-900 dark:text-white">
             FitCheck
@@ -37,7 +37,7 @@ function App() {
         </Routes>
       </main>
 
-      <footer className="text-center text-xs text-slate-400 py-4">
+      <footer className="print:hidden text-center text-xs text-slate-400 py-4">
         Estimates are based on general population norms and are not medical advice.
       </footer>
     </div>
