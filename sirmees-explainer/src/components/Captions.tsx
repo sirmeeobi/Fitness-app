@@ -2,12 +2,12 @@ import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
 import {BRAND, C} from '../brand';
 import {LAYOUT, sec} from '../timing';
-import {CAPTIONS} from '../script';
+import {CAPTIONS, CaptionLine} from '../script';
 
 /** Burned-in spoken captions, one phrase at a time, inside the safe area. */
-export const CaptionTrack: React.FC = () => {
+export const CaptionTrack: React.FC<{lines?: CaptionLine[]}> = ({lines = CAPTIONS}) => {
   const f = useCurrentFrame();
-  const line = CAPTIONS.find((c) => c.burn && f >= sec(c.start) && f < sec(c.end));
+  const line = lines.find((c) => c.burn && f >= sec(c.start) && f < sec(c.end));
   if (!line) return null;
   const a = interpolate(f, [sec(line.start), sec(line.start) + 5, sec(line.end) - 5, sec(line.end)], [0, 1, 1, 0], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp',

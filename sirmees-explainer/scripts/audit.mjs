@@ -12,12 +12,13 @@ import {browserExecutable} from './browser.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const step = Number(process.argv[2] ?? 10);
+const compId = process.argv[3] ?? 'Explainer';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-'));
 const be = browserExecutable();
 const serveUrl = await bundle({entryPoint: path.join(root, 'src/index.ts')});
 const inputProps = {audit: true};
 const browser = await openBrowser('chrome', {browserExecutable: be});
-const comp = await selectComposition({serveUrl, id: 'Explainer', inputProps, puppeteerInstance: browser});
+const comp = await selectComposition({serveUrl, id: compId, inputProps, puppeteerInstance: browser});
 const failures = [];
 let n = 0;
 for (let frame = 0; frame < comp.durationInFrames; frame += step) {
