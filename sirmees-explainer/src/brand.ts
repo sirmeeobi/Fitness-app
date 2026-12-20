@@ -46,6 +46,16 @@ export const BRAND = {
     band: '#F4B63F', // resistance band
   },
 
+  /** Dark kinetic-type Reel theme (ReelV2). */
+  reel: {
+    bg: '#0A1222',
+    bg2: '#101C36',
+    text: '#FFFFFF',
+    textSoft: '#A9B6D3',
+    teal: '#35D6C2',
+    coral: '#FF6B4A',
+  },
+
   fonts: {
     // Inter is installed on the render machine. To use a brand font, either
     // install it system-wide, or load it with @remotion/google-fonts /
