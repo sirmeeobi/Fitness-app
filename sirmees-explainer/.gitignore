@@ -1,0 +1,4 @@
+node_modules
+out/previews
+out/audit
+.DS_Store
